@@ -1,0 +1,24 @@
+{
+  "name": "wire-bender-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p public",
+    "check": "tsc && tsc -p public --noEmit",
+    "start": "npm run build --silent && node server.ts",
+    "pretest": "npm run check --silent",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.180.0",
+    "typescript": "7.1.2"
+  }
+}

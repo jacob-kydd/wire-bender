@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ender 3 wire bender</title>
+<meta name="claude:search" content="A step-by-step build guide for an ESP32 3D wire bending machine made from a recycled Ender 3 printer. It covers stripping the printer, parts to buy, mechanics, wiring, firmware to copy, calibration and thicker wire. Interactive tools check whether a motor can bend a wire, work out bend compensation and preview a bend program in 3D. Bold blue drawing-sheet look with yellow reclaimed parts. Also called a CNC wire bender tutorial.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#10131c,#eef1f8);--mut:light-dark(#4d5468,#aab3c8);--line:light-dark(#c9cede,#34405c);--blue:light-dark(#1546d2,#1a3fae);--link:light-dark(#1546d2,#9db7ff);--soft:light-dark(#eaf0ff,#152042);--yel:#ffd62e;--bad:light-dark(#b3201a,#ff9088)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+.hero,.blue{background:var(--blue);color:#fff}
+.soft{background:var(--soft)}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05;font-weight:800;margin:0 0 14px;max-width:18ch}
+h2{font-size:clamp(27px,3.4vw,38px);line-height:1.1;font-weight:800;margin:0 0 14px;max-width:26ch}
+h3{font-size:20px;line-height:1.25;margin:30px 0 8px}
+p,li{max-width:68ch}p{margin:0 0 14px}li{margin-bottom:9px}ol,ul{padding-left:24px;margin:0 0 14px}
+a{color:var(--link)}.blue a,.hero a{color:#fff}
+.hero svg{width:100%;min-width:720px;height:auto;display:block;margin-top:18px}
+nav{background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 max(5vw,16px);z-index:2}
+nav a{padding:13px 10px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--ink)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px 48px}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);font-size:16px}th{font-size:15px;color:var(--mut)}
+td:first-child{font-weight:600}
+.warn{background:var(--yel);color:#17130a;padding:14px 18px;margin:18px 0;max-width:none}.warn p:last-child{margin:0}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+input,select,textarea,button{font:inherit;font-size:16px;min-height:44px;border-radius:4px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);padding:9px 12px}
+input,select,textarea{display:block;width:100%;margin-top:4px}textarea{height:120px;font-family:Consolas,monospace}
+button{cursor:pointer;font-weight:600}button.main{background:var(--yel);color:#17130a;border-color:var(--yel)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+pre{background:#0c1220;color:#e9edf8;padding:16px;font:14px/1.5 Consolas,Menlo,monospace;margin:0 0 16px;overflow:auto}#code{max-height:520px}
+code{font-family:Consolas,Menlo,monospace;font-size:.94em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.bar{height:26px;background:var(--line);position:relative;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}.bar.no i{background:var(--bad)}
+.big{font-size:30px;font-weight:800;line-height:1.15;margin:0 0 6px}
+figure{margin:20px 0}figure svg{display:block;width:100%;min-width:760px;height:auto}figcaption{font-size:15px;color:var(--mut);margin-top:8px}
+#view{width:100%;height:340px;background:var(--blue);touch-action:pan-y;cursor:grab;display:block}
+.fine{font-size:15px;color:var(--mut)}
+.weak{list-style:none;padding:0;counter-reset:w}.weak li{counter-increment:w;padding:14px 0 14px 48px;border-top:1px solid #ffffff66;position:relative;margin:0;max-width:none}.weak li::before{content:counter(w);position:absolute;left:0;top:8px;font-size:30px;font-weight:800;color:var(--yel)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:400;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="hero band"><div class="in">
+<h1>Turn an old Ender 3 into a 3D wire bender</h1>
+<p>An ESP32 rebuild of the <a href="https://howtomechatronics.com/projects/arduino-3d-wire-bending-machine/">How To Mechatronics wire bending machine</a>. The printer gives you the motors, feeder, power supply, home switch and frame. You buy new drivers, an ESP32 and a few mechanical parts.</p>
+<div class="scroll"><svg viewBox="0 0 1100 400" role="img" aria-label="Side view of the wire bender. Wire runs left to right through a roller straightener, the Ender extruder used as feeder, a hollow rotating shaft and the bender head. Yellow parts come from the Ender 3.">
+<g font-family="Archivo,Arial,sans-serif" font-size="17" fill="#fff">
+<rect x="30" y="316" width="880" height="40" fill="#ffd62e"/><path d="M30 329H910M30 343H910" stroke="#a98400" stroke-width="3"/>
+<g fill="#ffd62e"><rect x="70" y="230" width="26" height="86"/><rect x="330" y="230" width="26" height="86"/><rect x="600" y="230" width="26" height="86"/></g>
+<rect x="50" y="214" width="630" height="16" fill="#dfe6fb"/>
+<path d="M10 160H905" stroke="#ff9a62" stroke-width="6" fill="none"/>
+<g fill="#dfe6fb"><circle cx="100" cy="140" r="17"/><circle cx="150" cy="140" r="17"/><circle cx="200" cy="140" r="17"/><circle cx="125" cy="180" r="17"/><circle cx="175" cy="180" r="17"/></g>
+<g fill="#1546d2"><circle cx="100" cy="140" r="6"/><circle cx="150" cy="140" r="6"/><circle cx="200" cy="140" r="6"/><circle cx="125" cy="180" r="6"/><circle cx="175" cy="180" r="6"/></g>
+<rect x="285" y="105" width="100" height="109" rx="6" fill="#ffd62e"/><circle cx="335" cy="180" r="20" fill="#7a5f00"/><circle cx="335" cy="180" r="7" fill="#ffd62e"/><circle cx="335" cy="141" r="16" fill="#fff"/><circle cx="335" cy="141" r="6" fill="#7a5f00"/><path d="M285 118H250l-8 10" stroke="#ffd62e" stroke-width="10" fill="none"/>
+<rect x="470" y="147" width="290" height="26" fill="#e59a6d"/><path d="M470 153H760" stroke="#ffc9a8" stroke-width="4"/>
+<rect x="490" y="118" width="34" height="96" fill="#dfe6fb"/><rect x="630" y="118" width="34" height="96" fill="#dfe6fb"/>
+<rect x="562" y="98" width="28" height="124" fill="#fff"/><path d="M562 108h28M562 120h28M562 132h28M562 144h28M562 176h28M562 188h28M562 200h28M562 212h28" stroke="#1546d2" stroke-width="3"/>
+<rect x="562" y="26" width="28" height="70" fill="#fff"/><path d="M562 36h28M562 48h28M562 60h28M562 72h28M562 84h28" stroke="#1546d2" stroke-width="3"/><rect x="462" y="32" width="84" height="58" rx="4" fill="#ffd62e"/><rect x="546" y="56" width="16" height="10" fill="#dfe6fb"/>
+<rect x="730" y="186" width="190" height="16" fill="#dfe6fb"/><rect x="738" y="136" width="30" height="50" fill="#fff"/>
+<rect x="752" y="202" width="70" height="78" rx="4" fill="#ffd62e"/><rect x="770" y="168" width="34" height="18" fill="#fff"/>
+<rect x="808" y="168" width="104" height="18" fill="#fff"/><path d="M816 168v18M828 168v18M840 168v18M852 168v18M864 168v18M876 168v18M888 168v18M900 168v18" stroke="#1546d2" stroke-width="3"/>
+<rect x="884" y="140" width="13" height="28" fill="#ff9a62"/><rect x="845" y="202" width="62" height="40" fill="#111a33"/>
+<path d="M905 160H985L1035 78L1078 128" stroke="#ff9a62" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<g text-anchor="middle"><text x="150" y="104">Straightener</text><text x="335" y="60" fill="#ffd62e">Ender extruder</text><text x="335" y="82" fill="#ffd62e">feeds the wire</text><text x="504" y="20" fill="#ffd62e">X motor turns the head</text><text x="715" y="122">Hollow shaft</text><text x="787" y="304" fill="#ffd62e">E motor bends</text><text x="960" y="236">Servo lifts</text><text x="960" y="257">the pin</text><text x="470" y="384" fill="#ffd62e">Ender extrusion frame, 24 V supply underneath</text></g>
+</g></svg></div>
+<p style="margin:12px 0 0">Everything yellow comes off the printer.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#strip">Strip the Ender</a><a href="#buy">Buy</a><a href="#wire">Wire and strength</a><a href="#build">Build</a><a href="#wiring">Wiring</a><a href="#firmware">Firmware</a><a href="#start">First start</a><a href="#calibrate">Calibrate</a><a href="#shapes">Shapes</a><a href="#faults">Faults</a></nav>
+
+<section class="band"><div class="in">
+<div class="warn"><p><strong>Print the plastic parts before you take the printer apart.</strong> The gears, bearing blocks, clamps, straightener rings and pin mechanism are all 3D printed. Get the <a style="color:inherit" href="https://howtomechatronics.com/download/arduino-3d-wire-bending-machine-stl-files/">original STL files</a>, print them plus a spare set of the small gears, and only then pick up the hex keys. If the printer no longer prints, use a friend's or a print service.</p></div>
+<h2>What changes from the original</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Original</th><th>This build</th></tr></thead><tbody>
+<tr><td>Controller</td><td>Arduino Nano, typed commands over USB</td><td>ESP32 with its own Wi-Fi control page, stop button and saved settings</td></tr>
+<tr><td>Feeder</td><td>Smooth copper tube, which the author says can lose grip</td><td>Ender extruder with a toothed gear and spring arm</td></tr>
+<tr><td>Bender motor</td><td>NEMA 23</td><td>Ender 42-40 motor to start, NEMA 23 as an upgrade</td></tr>
+<tr><td>Drivers</td><td>3 × DRV8825 on a custom PCB</td><td>3 × TMC2209 on small screw-terminal carriers</td></tr>
+<tr><td>Power</td><td>12 V adapter, LM7805 for the servo</td><td>Ender 24 V supply, 5 V 5 A buck converter</td></tr>
+<tr><td>Frame</td><td>MDF base on plywood columns</td><td>Ender extrusions carrying the plywood plates</td></tr></tbody></table>
+<p class="fine">This is a design worked out from the original article and Ender 3 specifications. The firmware compiles for the ESP32, but nobody has built this exact machine yet. I have not opened the STL files either, so check bores and hole positions before you print or drill.</p>
+</div></section>
+
+<section class="band soft" id="strip"><div class="in">
+<h2>Strip the Ender 3 and sort the parts</h2>
+<ol><li>Unplug the printer and leave it for 10 minutes so the supply can discharge.</li>
+<li>Photograph the wiring, then unplug each motor at the motor end. Keep the cables.</li>
+<li>Take the extruder off whole: motor, arm, spring, bearing and toothed gear.</li>
+<li>Take off the X, Y and Z motors. The X and Y pulleys are usually pressed on, so use a small gear puller. Don't hammer the shaft.</li>
+<li>Remove the power supply with its cover, switch and mains inlet as one closed unit. Don't open it.</li>
+<li>Cut the yellow XT60 power lead off at the mainboard, leaving as much wire as you can.</li>
+<li>Unbolt the frame. Keep every bolt, T-nut and corner bracket.</li></ol>
+<table class="stack"><thead><tr><th>Ender part</th><th>New job</th><th>Notes</th></tr></thead><tbody>
+<tr><td>E motor (42-40)</td><td>Bender</td><td>The longest motor, so it gets the hardest job</td></tr>
+<tr><td>Z motor (42-34)</td><td>Feeder, inside the extruder</td><td>Plain shaft, so the toothed gear slides straight on. Swap it in for the E motor</td></tr>
+<tr><td>X motor (42-34)</td><td>Rotates the head (Z axis)</td><td>Pull the pulley off first</td></tr>
+<tr><td>Y motor</td><td>Spare</td><td></td></tr>
+<tr><td>Extruder</td><td>Wire feeder</td><td>Made for 1.75 mm filament, which suits wire up to about 1.6 mm</td></tr>
+<tr><td>24 V supply</td><td>Powers everything</td><td>About 15 A, so add the fuse shown in the wiring</td></tr>
+<tr><td>One endstop and its cable</td><td>Bender home switch</td><td>Keep the other two as spares</td></tr>
+<tr><td>Extrusions, T-nuts, brackets</td><td>Base and legs</td><td></td></tr>
+<tr><td>PTFE tube</td><td>Wire guide</td><td>2 mm bore, for wire up to 1.6 mm</td></tr>
+<tr><td>Mainboard fan</td><td>Cools the drivers</td><td>Check its label; run it from 24 V only if it says 24 V</td></tr></tbody></table>
+<p>You won't need the hot end, heated bed, belts, lead screw or screen. I'd skip the mainboard too: its drivers are soldered on and tied to printer firmware, so new drivers are less work than reusing it. Sell it or keep it for another printer.</p>
+</div></section>
+
+<section class="band" id="buy"><div class="in"><h2>What you need to buy</h2>
+<table class="stack"><thead><tr><th>Item</th><th>What to get</th><th>Rough cost</th></tr></thead><tbody id="bom"></tbody></table>
+<p class="fine">Costs are ballpark US prices from memory, not live quotes. You may already have some of the hardware.</p>
+</div></section>
+
+<section class="band soft" id="wire"><div class="in"><h2>Which wire can it bend?</h2>
+<div class="two"><div>
+<label for="mat">Wire<select id="mat"><option value="120">Soft aluminium craft wire</option><option value="220">Soft copper</option><option value="400" selected>Mild or galvanised steel</option><option value="900">Hard steel or stainless welding rod</option></select></label>
+<label for="dia">Diameter, mm<select id="dia"><option>0.8</option><option>1</option><option selected>1.2</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>4</option></select></label>
+<label for="mot">Bender motor<select id="mot"><option value="0.4">Ender 42-40, 0.4 N·m</option><option value="1.26">NEMA 23, 1.26 N·m</option><option value="3">NEMA 23 long body, 3 N·m</option><option value="6">NEMA 23, 1.26 N·m with 5:1 planetary gearbox</option></select></label>
+</div><div aria-live="polite"><p class="big" id="tv"></p><div class="bar" id="tb"><i></i></div><p id="tt"></p>
+<p class="fine">An estimate: torque needed = strength × diameter³ ÷ 4, which includes 50% extra for friction. Motor torque is 60% of its rating, through the 18:30 gears at 85% efficiency. Real wire varies a lot, so test a scrap.</p></div></div>
+<p><strong>Start with 1 to 1.2 mm galvanised steel or 1.5 mm aluminium.</strong> Never use hard spring wire (music wire): it can snap or whip.</p>
+</div></section>
+
+<section class="band blue" id="thicker"><div class="in"><h2>Going thicker: the motor gives out first</h2>
+<p>Torque rises with the cube of diameter. Going from 2 mm to 3 mm wire takes about 3.4 times as much. Parts reach their limit in roughly this order:</p>
+<ol class="weak">
+<li><strong>Bender motor.</strong> It stalls and skips steps, which does no damage. Fit a NEMA 23, or a geared one for 3 mm. The driver is not a separate weak point, but it has to match: a TMC2209 is good for roughly 1.2 to 1.4 A with cooling, and most NEMA 23 motors want about 2.8 A, so buy a DM542 with the motor.</li>
+<li><strong>Feeder and wire path.</strong> The Ender extruder and PTFE tube stop at about 1.6 mm. Thicker wire also needs more push to get through the straightener. For 2 mm and up, use a hardened knurled roller, a geared motor and a drilled-out guide.</li>
+<li><strong>Pinion grip and bending pin.</strong> A printed hub held by one M3 screw slips on its shaft before the teeth fail. Use a metal pinion or a clamping hub. Replace the copper pin with an 8 mm hardened steel dowel, running in a metal bushing and not in bare plastic.</li>
+<li><strong>Printed gear teeth.</strong> For 3 mm mild steel I estimate about 70 N on each tooth. That is around 10 MPa in a 10 mm wide gear, which solid PLA can take. At 4 mm it is about 170 N and 22 MPa, too close for repeated use. Print with 6 walls and 100% infill, make the gears wider, or buy metal ones.</li>
+<li><strong>Bender plate and shaft clamps.</strong> Plywood flexes and the angles drift. Change to 6 mm aluminium plate. A heavier motor also loads the Z motor, which the original author says is already near its limit, so add a counterweight.</li></ol>
+<p><strong>Sensible targets:</strong> up to 1.5 mm mild steel with Ender parts, 2 mm with a NEMA 23, and 3 mm with a geared NEMA 23, metal pinion, steel pin and new feeder. Beyond 3 mm, design a new steel machine.</p>
+<h3>Wiring the NEMA 23</h3>
+<p>Run the DM542 from the same 24 V supply, on its own 5 A fuse after the emergency stop. Its inputs are made for 5 V, so put a ULN2003 board between it and the ESP32: PUL+, DIR+ to 5 V; PUL−, DIR− to two ULN2003 outputs; GPIO 25 and 26 to the matching inputs. Leave the DM542 enable pins empty. Set it to 3200 steps per turn and the current printed on the motor. A plain NEMA 23 needs no firmware change; with a 5:1 gearbox, set <code>BEND_GEARBOX</code> to 5. The motor then stays powered whenever 24 V is on.</p>
+</div></section>
+
+<section class="band" id="build"><div class="in"><h2>Build the machine</h2>
+<p>Keep the original article open for its assembly photos. The order is the same; these steps cover what is different. The wire must run in <strong>one straight line</strong> from the straightener to the bending head, so stretch a string through and check after every step.</p>
+<div class="two"><div>
+<h3>Frame</h3><ol><li>Bolt the 4040 extrusions into a long base. Keep it wide, because the head swings weight from side to side.</li><li>Cut four equal legs from the 2040 uprights and fix them with the Ender brackets and T-nuts.</li><li>Screw the 18 mm plywood top plate to the legs. The power supply and electronics go underneath.</li></ol>
+<h3>Straightener</h3><ol><li>Press the printed grooved rings onto five 608 bearings.</li><li>Mount three in one row and two in the other on M8 bolts, with slots so that the row of two can move in.</li><li>Tighten only until the wire comes out straight. Too tight and the feeder slips.</li></ol>
+<h3>Feeder</h3><ol><li>Move the toothed gear and extruder arm onto the Z motor.</li><li>Bolt the motor to an upright plywood plate: four M3 holes on a 31 mm square, with a 22 mm hole in the middle.</li><li>Shim it until the gear groove sits on the string line.</li><li>Run short PTFE pieces from the straightener to the feeder and from the feeder into the hollow shaft. Unsupported wire buckles.</li></ol></div><div>
+<h3>Rotating shaft</h3><ol><li>Cut about 300 mm of copper tube, 15 mm outside diameter, to fit the 6202 bearings.</li><li>Fit the printed 30-tooth gear (module 1.5) between the two bearing blocks and lock it to the tube.</li><li>Put the 18-tooth gear on the X motor and set the shafts <strong>36 mm</strong> apart, centre to centre. Leave a paper's thickness of play.</li><li>Fit the 3 mm nozzle in the outlet end.</li></ol>
+<h3>Bender head</h3><ol><li>Clamp the bender plate to the shaft with the printed clamps and M6 bolts.</li><li>Mount the E motor with its shaft <strong>60 mm</strong> from the big gear's centre (module 2.5, 18 and 30 teeth). Use the 31 mm bolt square, not the NEMA 23 pattern.</li><li>The Ender shaft is 5 mm and the printed pinion was made for a NEMA 23, often 6.35 mm. Measure its bore, then fit a brass reducing sleeve or reprint it with a 5 mm bore.</li><li>Fit the servo, printed rack and pinion, and bending pin. The pin must drop fully below the wire.</li><li>Put the endstop where the gear plate presses it, about <strong>95°</strong> from the rest position.</li></ol></div></div>
+</div></section>
+
+<section class="band soft" id="wiring"><div class="in"><h2>Wire it up</h2>
+<div class="warn"><p><strong>Mains can kill.</strong> The screw terminals on the Ender supply are live when plugged in. Keep the factory cover on, keep the earth wire connected, and work only on the 24 V side. Bond the metal frame to mains earth. If the supply's cover or cable is damaged, replace the supply.</p></div>
+<figure><div class="scroll"><svg viewBox="0 0 1000 470" role="img" aria-label="Wiring: 24 volts goes through a 5 amp fuse and emergency stop to three drivers and a 5 volt converter. The converter feeds the ESP32 and servo. The ESP32 sends step and direction to each driver." font-family="Archivo,Arial,sans-serif" font-size="15" fill="none" stroke="currentColor" stroke-width="2">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor" stroke="none"/></marker></defs>
+<rect x="10" y="20" width="150" height="66"/><rect x="215" y="28" width="100" height="50"/><rect x="370" y="28" width="130" height="50"/>
+<g marker-end="url(#a)"><path d="M160 53H213"/><path d="M315 53H368"/><path d="M500 53H960V130H942"/><path d="M960 130V240H942"/><path d="M960 240V350H942"/><path d="M435 78V118"/><path d="M370 145H100V188"/><path d="M435 172V398H398"/>
+<path d="M190 215H618V130H698"/><path d="M190 250H640V240H698"/><path d="M190 285H618V350H698"/><path d="M190 320H270V395"/><path d="M100 350V395"/></g>
+<rect x="370" y="120" width="130" height="52"/><rect x="10" y="190" width="180" height="160"/><rect x="215" y="398" width="180" height="50"/><rect x="10" y="398" width="180" height="50"/>
+<rect x="700" y="95" width="240" height="70"/><rect x="700" y="205" width="240" height="70"/><rect x="700" y="315" width="240" height="70"/>
+<g fill="currentColor" stroke="none" text-anchor="middle"><text x="85" y="49">Ender supply</text><text x="85" y="69">24 V</text><text x="265" y="58">5 A fuse</text><text x="435" y="50">Emergency</text><text x="435" y="68">stop</text><text x="435" y="142">Buck</text><text x="435" y="162">5 V 5 A</text><text x="100" y="262" font-size="20" font-weight="800">ESP32</text><text x="100" y="284">5V pin in</text><text x="305" y="428">Servo</text><text x="100" y="420">Endstop to GND</text><text x="100" y="439">normally closed</text>
+<text x="820" y="125">Feeder driver</text><text x="820" y="147">to Z motor</text><text x="820" y="235">Head rotation driver</text><text x="820" y="257">to X motor</text><text x="820" y="345">Bender driver</text><text x="820" y="367">to E motor</text><text x="720" y="44">24 V motor supply</text>
+<g text-anchor="start"><text x="205" y="207">STEP 16, DIR 17</text><text x="205" y="242">STEP 18, DIR 19</text><text x="205" y="277">STEP 25, DIR 26</text><text x="278" y="342">Signal 13</text><text x="108" y="377">32</text><text x="205" y="137">5 V</text><text x="444" y="372">5 V</text></g></g></svg></div>
+<figcaption>Positive and signal wires only. Every GND joins together: supply, buck, ESP32, all three drivers and servo. The stop button cuts everything after the supply.</figcaption></figure>
+<div class="two"><div><h3>Pin list</h3><table><thead><tr><th>ESP32 pin</th><th>Goes to</th></tr></thead><tbody>
+<tr><td>16 / 17</td><td>Feeder STEP / DIR</td></tr><tr><td>18 / 19</td><td>Head rotation STEP / DIR</td></tr><tr><td>25 / 26</td><td>Bender STEP / DIR</td></tr><tr><td>27</td><td>EN on all three drivers</td></tr><tr><td>13</td><td>Servo signal</td></tr><tr><td>32</td><td>Endstop, other side to GND</td></tr><tr><td>3V3</td><td>Logic supply (VIO) on all three drivers</td></tr><tr><td>5V / VIN</td><td>5 V from the buck converter</td></tr></tbody></table>
+<p class="fine">For an ESP32-WROOM-32 board. WROVER boards use pins 16 and 17 for memory.</p></div>
+<div><h3>Set up in this order</h3><ol>
+<li><strong>Buck converter first.</strong> Set it to 5.0 V with a meter before anything is connected to it. Put a 1000 µF capacitor across the servo's 5 V and GND.</li>
+<li><strong>Microsteps.</strong> Set MS1 and MS2 both high for 16 microsteps. On a carrier, that is two switches on and the third off. Check your module's sheet.</li>
+<li><strong>Find the motor coils.</strong> Use the meter on ohms: two wires that show a few ohms are one coil. Put one coil on A, the other on B. Don't trust wire colours, because Ender cables vary.</li>
+<li><strong>Driver current.</strong> With 24 V on, measure from the small trimmer to GND. Current is about 0.71 A per volt on common modules with 0.11 Ω resistors. Set feeder and rotation to 1.0 V (0.7 A) and bender to 1.2 V (0.85 A). Check the motor label: sellers list these motors at anything from 0.8 to 1.5 A.</li>
+<li><strong>Endstop.</strong> Pins 32 and GND should read as connected, then open when pressed. A broken wire then looks like a pressed switch, and the machine refuses to move.</li>
+<li>Stick on heatsinks and aim the fan at the drivers.</li></ol></div></div>
+<p><strong>Never unplug a motor while the power is on.</strong> It can destroy the driver.</p>
+</div></section>
+
+<section class="band" id="firmware"><div class="in"><h2>Load the firmware</h2>
+<ol><li>Install the Arduino IDE. In Preferences, add this board address: <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+<li>In Boards Manager install <strong>esp32 by Espressif</strong>. In Library Manager install <strong>AccelStepper</strong> and <strong>ESP32Servo</strong>.</li>
+<li>Choose <strong>ESP32 Dev Module</strong>, paste in the code, change the Wi-Fi password near the top and upload. Do this first upload with the drivers unplugged.</li>
+<li>For later uploads, leave the 24 V supply on. TMC2209 drivers should not get logic power from USB while their motor supply is off.</li></ol>
+<p class="fine">Compiled with esp32 core 4.0.0, AccelStepper 1.64 and ESP32Servo 6.0.0.</p>
+<div class="btns"><button class="main" id="copy">Copy the code</button><span id="copied" role="status" style="align-self:center"></span></div>
+<pre id="code" tabindex="0" aria-label="Firmware source">/*
+  ESP32 3D wire bender, built from Ender 3 parts
+  Mechanics based on the How To Mechatronics 3D Wire Bending Machine:
+  https://howtomechatronics.com/projects/arduino-3d-wire-bending-machine/
+
+  Board:     ESP32 Dev Module (ESP32-WROOM-32)
+  Libraries: AccelStepper (Mike McCauley), ESP32Servo (Kevin Harrington)
+
+  Program words, separated by spaces or new lines:
+    F40    feed 40 mm of wire
+    B90    bend 90 degrees one way      B-90  bend 90 degrees the other way
+    Z90    rotate the head 90 degrees   Z-90  rotate it back (relative moves)
+    R      return the Z axis to where it was at power-up
+    P500   pause 500 ms
+    H      home the bender
+  Settings, sent on their own and only while idle:
+    SET gain 1.08      (names are listed in the settings table below)
+*/
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;AccelStepper.h&gt;
+#include &lt;ESP32Servo.h&gt;
+#include &lt;atomic&gt;
+
+// ---------- Wi-Fi: the bender makes its own network ----------
+// Put your own name and password in secrets.h (copy secrets.example.h). Git ignores that file.
+#if __has_include(&quot;secrets.h&quot;)
+  #include &quot;secrets.h&quot;
+#else
+  #warning &quot;No secrets.h found: using the default Wi-Fi password, which is public&quot;
+  #define WIFI_AP_NAME &quot;WireBender&quot;
+  #define WIFI_AP_PASS &quot;bendwire&quot;          // no secrets.h? change this, 8 to 63 characters
+#endif
+const char* AP_NAME = WIFI_AP_NAME;
+const char* AP_PASS = WIFI_AP_PASS;
+static_assert(sizeof(WIFI_AP_PASS) &gt;= 9 &amp;&amp; sizeof(WIFI_AP_PASS) &lt;= 64, &quot;The Wi-Fi password must be 8 to 63 characters&quot;);
+
+// ---------- Pins ----------
+const int FEED_STEP = 16, FEED_DIR = 17;
+const int Z_STEP    = 18, Z_DIR    = 19;
+const int BEND_STEP = 25, BEND_DIR = 26;
+const int DRV_EN    = 27;                  // all three EN pins, LOW = on
+const int SERVO_PIN = 13;
+const int HOME_PIN  = 32;                  // Ender endstop, normally closed to GND
+
+// Flip one of these if that axis runs backwards
+const bool FEED_REV = false, Z_REV = false, BEND_REV = false;
+
+// ---------- Geometry ----------
+// 200 steps x 16 microsteps x (30 / 18 teeth) / 360 degrees
+const float STEPS_PER_DEG = 200.0f * 16.0f * (30.0f / 18.0f) / 360.0f;   // 14.815
+const float BEND_GEARBOX  = 1;             // 5 if the bender motor has a 5:1 gearbox
+const float BEND_STEPS_PER_DEG = STEPS_PER_DEG * BEND_GEARBOX;
+
+// Travel limits of the bending head, measured from its rest position.
+// The home switch is on the positive side. Check these by hand first.
+const float HEAD_MIN = -135, HEAD_MAX = 85;
+const float Z_LIMIT  = 180;                // the bender cables twist with the head
+
+// ---------- Settings you can change with SET, kept in flash ----------
+struct Setting { const char* name; float value; float lo; float hi; };
+Setting cfg[] = {
+  {&quot;feed&quot;,   93.0f, 10, 500},   // steps per mm, the Ender 3 extruder value
+  {&quot;gain&quot;,   1.08f, 0.8f, 1.6f},// bend: head angle = gain * bend + offset
+  {&quot;offset&quot;, 0.0f, -10, 30},
+  {&quot;zgain&quot;,  1.05f, 0.8f, 1.5f},// Z overdrive for twist in the wire
+  {&quot;gap&quot;,    43.0f, 10, 80},    // head travel from one side of the wire to the other
+  {&quot;home&quot;,   94.5f, 20, 130},   // degrees from the switch to rest position
+  {&quot;pinup&quot;,  40.0f, 0, 180},    // servo angles
+  {&quot;pindown&quot;,130.0f, 0, 180},
+};
+enum { FEED, GAIN, OFFSET, ZGAIN, GAP, HOME, PINUP, PINDOWN, CFG_COUNT };
+
+// ---------- Speeds ----------
+const float FEED_MM_S = 20, BEND_DEG_S = 45, RETURN_DEG_S = 80, Z_DEG_S = 30, HOME_DEG_S = 30;
+
+AccelStepper feeder(AccelStepper::DRIVER, FEED_STEP, FEED_DIR);
+AccelStepper zaxis (AccelStepper::DRIVER, Z_STEP, Z_DIR);
+AccelStepper bender(AccelStepper::DRIVER, BEND_STEP, BEND_DIR);
+Servo pin;
+Preferences prefs;
+WebServer server(80);
+
+struct Cmd { char op; float v; };
+const int MAX_CMDS = 400;
+Cmd prog[MAX_CMDS];
+int progLen = 0;
+std::atomic&lt;bool&gt; busy{false}, ready{false}, stopReq{false}, homed{false};
+std::atomic&lt;int&gt; stepNo{0};
+std::atomic&lt;const char*&gt; state{&quot;Not homed&quot;};
+
+float bendToHead(float deg) { return cfg[GAIN].value * deg + cfg[OFFSET].value; }
+
+// ---------- Motion. Every move returns false if STOP was pressed ----------
+bool waitMs(uint32_t ms) {
+  uint32_t t = millis();
+  while (millis() - t &lt; ms) { if (stopReq) return false; delay(1); }
+  return !stopReq;
+}
+
+bool moveTo(AccelStepper&amp; m, long target, float stepsPerSec) {
+  m.setMaxSpeed(stepsPerSec);
+  m.setAcceleration(stepsPerSec * 5);      // about 0.2 s to reach speed
+  m.moveTo(target);
+  while (m.distanceToGo() != 0) {
+    if (stopReq) { m.setCurrentPosition(m.currentPosition()); return false; }
+    m.run();
+  }
+  return true;
+}
+
+bool headTo(float deg, float degPerSec) {
+  return moveTo(bender, lroundf(deg * BEND_STEPS_PER_DEG), degPerSec * BEND_STEPS_PER_DEG);
+}
+bool pinUp()   { pin.write((int)cfg[PINUP].value);   return waitMs(300); }
+bool pinDown() { pin.write((int)cfg[PINDOWN].value); return waitMs(300); }
+
+bool switchPressed() {                     // open circuit = pressed (or broken wire)
+  if (digitalRead(HOME_PIN) == LOW) return false;
+  delayMicroseconds(200);
+  return digitalRead(HOME_PIN) == HIGH;
+}
+
+bool homeBender() {
+  state = &quot;Homing&quot;;
+  homed = false;
+  if (!pinDown()) return false;
+  bender.setCurrentPosition(0);
+  if (switchPressed()) {                   // already on the switch: back off first
+    if (!headTo(-15, HOME_DEG_S)) return false;
+    if (switchPressed()) { state = &quot;Home switch stuck open: check its wiring&quot;; return false; }
+    bender.setCurrentPosition(0);
+  }
+  float sps = HOME_DEG_S * BEND_STEPS_PER_DEG;
+  bender.setMaxSpeed(sps);
+  bender.setSpeed(sps);
+  const long limit = lroundf(260 * BEND_STEPS_PER_DEG);
+  while (!switchPressed()) {
+    if (stopReq) return false;
+    if (bender.currentPosition() &gt; limit) { state = &quot;Home switch not found&quot;; return false; }
+    bender.runSpeed();
+  }
+  bender.setCurrentPosition(lroundf(cfg[HOME].value * BEND_STEPS_PER_DEG));
+  if (!headTo(0, HOME_DEG_S)) return false;
+  homed = true;
+  return true;
+}
+
+bool bend(float deg) {
+  if (deg == 0) return true;
+  float head = bendToHead(fabsf(deg));
+  if (deg &gt; 0) {                           // pin rests on this side already
+    return pinUp() &amp;&amp; headTo(-head, BEND_DEG_S) &amp;&amp; waitMs(100)
+        &amp;&amp; headTo(0, RETURN_DEG_S) &amp;&amp; pinDown();
+  }
+  float side = -cfg[GAP].value;            // duck under the wire, come up on the far side
+  return pinDown() &amp;&amp; headTo(side, RETURN_DEG_S)
+      &amp;&amp; pinUp() &amp;&amp; headTo(side + head, BEND_DEG_S) &amp;&amp; waitMs(100)
+      &amp;&amp; headTo(side, RETURN_DEG_S)
+      &amp;&amp; pinDown() &amp;&amp; headTo(0, RETURN_DEG_S);
+}
+
+bool rotateTo(float deg) {
+  return moveTo(zaxis, lroundf(deg * STEPS_PER_DEG * cfg[ZGAIN].value), Z_DEG_S * STEPS_PER_DEG);
+}
+
+float zNow = 0;                            // in program degrees
+
+bool runCmd(const Cmd&amp; c) {
+  switch (c.op) {
+    case &#x27;F&#x27;:
+      feeder.setCurrentPosition(0);
+      return moveTo(feeder, lroundf(c.v * cfg[FEED].value), FEED_MM_S * cfg[FEED].value) &amp;&amp; waitMs(100);
+    case &#x27;B&#x27;: return bend(c.v);
+    case &#x27;Z&#x27;: zNow += c.v; return rotateTo(zNow) &amp;&amp; waitMs(100);
+    case &#x27;R&#x27;: zNow = 0;    return rotateTo(0);
+    case &#x27;P&#x27;: return waitMs((uint32_t)c.v);
+    case &#x27;H&#x27;: return homeBender();
+  }
+  return false;
+}
+
+void runProgram() {
+  state = &quot;Running&quot;;
+  digitalWrite(DRV_EN, LOW);
+  delay(150);                              // let the drivers settle at standstill
+  bool ok = homed || homeBender();
+  for (int i = 0; ok &amp;&amp; i &lt; progLen; i++) {
+    stepNo = i + 1;
+    state = &quot;Running&quot;;
+    ok = runCmd(prog[i]);
+  }
+  if (ok) state = &quot;Done&quot;;
+  else if (stopReq) {                      // position can no longer be trusted
+    homed = false;
+    zNow = zaxis.currentPosition() / (STEPS_PER_DEG * cfg[ZGAIN].value);
+    pin.write((int)cfg[PINDOWN].value);
+    state = &quot;Stopped: will home before the next run&quot;;
+  }
+}
+
+// ---------- Commands. The whole program is checked before anything moves ----------
+String loadProgram(const String&amp; text) {
+  int n = 0, i = 0;
+  float z = zNow;
+  while (i &lt; (int)text.length()) {
+    if (isspace((unsigned char)text[i])) { i++; continue; }
+    int e = i;
+    while (e &lt; (int)text.length() &amp;&amp; !isspace((unsigned char)text[e])) e++;
+    String w = text.substring(i, e);
+    i = e;
+    char op = toupper((unsigned char)w[0]);
+    const char* num = w.c_str() + 1;
+    char* end;
+    float v = strtof(num, &amp;end);
+    bool hasNum = end != num &amp;&amp; *end == 0 &amp;&amp; isfinite(v);
+    bool bare = *num == 0;
+    if (n &gt;= MAX_CMDS) return &quot;Too long: 400 steps at most&quot;;
+    if ((op == &#x27;R&#x27; || op == &#x27;H&#x27;) ? !bare : !(strchr(&quot;FBZP&quot;, op) &amp;&amp; hasNum))
+      return &quot;I don&#x27;t understand \&quot;&quot; + w + &quot;\&quot;&quot;;
+    if (op == &#x27;F&#x27; &amp;&amp; (v &lt;= 0 || v &gt; 1000)) return w + &quot;: feed 0 to 1000 mm&quot;;
+    if (op == &#x27;P&#x27; &amp;&amp; (v &lt; 0 || v &gt; 60000)) return w + &quot;: pause 0 to 60000 ms&quot;;
+    if (op == &#x27;B&#x27; &amp;&amp; v != 0) {
+      float head = bendToHead(fabsf(v));
+      bool fits = v &gt; 0 ? -head &gt;= HEAD_MIN : head - cfg[GAP].value &lt;= HEAD_MAX;
+      if (!fits || head &lt;= 0) return w + &quot;: outside the head&#x27;s travel&quot;;
+    }
+    if (op == &#x27;Z&#x27;) { z += v; if (fabsf(z) &gt; Z_LIMIT) return w + &quot;: Z would pass 180 degrees and wind the cables&quot;; }
+    if (op == &#x27;R&#x27;) z = 0;
+    prog[n++] = {op, v};
+  }
+  if (!n) return &quot;Nothing to run&quot;;
+  progLen = n;
+  return &quot;&quot;;
+}
+
+String handleSet(const String&amp; text) {
+  char name[16]; float v;
+  if (sscanf(text.c_str() + 3, &quot; %15s %f&quot;, name, &amp;v) != 2) return &quot;Use: SET name value&quot;;
+  for (Setting&amp; s : cfg) if (!strcasecmp(s.name, name)) {
+    if (!(v &gt;= s.lo &amp;&amp; v &lt;= s.hi)) return String(s.name) + &quot; must be &quot; + String(s.lo) + &quot; to &quot; + String(s.hi);
+    if (&amp;s == &amp;cfg[ZGAIN] &amp;&amp; zNow != 0) return &quot;Send R first: zgain can only change at Z zero&quot;;
+    s.value = v;
+    prefs.putFloat(s.name, v);
+    if (&amp;s == &amp;cfg[HOME]) homed = false;
+    return &quot;&quot;;
+  }
+  return String(&quot;No setting called &quot;) + name;
+}
+
+// Returns &quot;&quot; when accepted, otherwise the reason it was refused
+String submit(String text) {
+  text.trim();
+  if (busy.exchange(true)) return &quot;Busy&quot;;
+  bool isSet = text.length() &gt; 3 &amp;&amp; strncasecmp(text.c_str(), &quot;SET&quot;, 3) == 0 &amp;&amp; isspace((unsigned char)text[3]);
+  String err = isSet ? handleSet(text) : loadProgram(text);
+  if (isSet || err.length()) { busy = false; return err; }
+  stepNo = 0;
+  stopReq = false;
+  ready = true;                            // loop() picks it up
+  return &quot;&quot;;
+}
+
+String statusText() {
+  String s = String(state.load());
+  if (busy) s += &quot; (&quot; + String(stepNo.load()) + &quot;/&quot; + String(progLen) + &quot;)&quot;;
+  s += &quot;\n&quot;;
+  for (const Setting&amp; c : cfg) s += String(c.name) + &quot;=&quot; + String(c.value, 3) + &quot;  &quot;;
+  return s;
+}
+
+// ---------- Control page ----------
+const char PAGE[] PROGMEM = R&quot;HTML(&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;&lt;title&gt;Wire bender&lt;/title&gt;
+&lt;style&gt;body{font:17px system-ui;max-width:560px;margin:0 auto;padding:16px;background:#fff;color:#111}
+button,textarea{font:inherit;padding:12px;border-radius:8px;border:1px solid #888;box-sizing:border-box}
+textarea{width:100%;height:150px;font-family:monospace}button{background:#eee;color:#111;margin:4px 4px 4px 0}
+#stop{background:#c00;color:#fff;width:100%;font-size:24px;font-weight:700;margin:12px 0}
+#go{background:#1447d4;color:#fff}pre{white-space:pre-wrap;background:#f3f3f3;padding:12px;border-radius:8px}&lt;/style&gt;
+&lt;h1&gt;Wire bender&lt;/h1&gt;&lt;pre id=&quot;s&quot;&gt;Connecting&lt;/pre&gt;&lt;button id=&quot;stop&quot;&gt;STOP&lt;/button&gt;
+&lt;p&gt;&lt;button data-c=&quot;H&quot;&gt;Home&lt;/button&gt;&lt;button data-c=&quot;F10&quot;&gt;Feed 10&lt;/button&gt;&lt;button data-c=&quot;B45&quot;&gt;Bend 45&lt;/button&gt;
+&lt;button data-c=&quot;B-45&quot;&gt;Bend -45&lt;/button&gt;&lt;button data-c=&quot;Z15&quot;&gt;Z 15&lt;/button&gt;&lt;button data-c=&quot;Z-15&quot;&gt;Z -15&lt;/button&gt;
+&lt;button data-c=&quot;R&quot;&gt;Z to zero&lt;/button&gt;&lt;/p&gt;
+&lt;p&gt;&lt;button data-p=&quot;star&quot;&gt;Star&lt;/button&gt;&lt;button data-p=&quot;cube&quot;&gt;Cube&lt;/button&gt;&lt;button data-p=&quot;square&quot;&gt;Square&lt;/button&gt;&lt;/p&gt;
+&lt;textarea id=&quot;t&quot; spellcheck=&quot;false&quot; aria-label=&quot;Program&quot;&gt;F40 B90 F40 B90 F40 B90 F40&lt;/textarea&gt;
+&lt;button id=&quot;go&quot;&gt;Run program&lt;/button&gt;&lt;p id=&quot;m&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;script&gt;
+const $=i=&gt;document.getElementById(i),r=(n,s)=&gt;Array(n).fill(s).join(&#x27; &#x27;);
+const P={star:r(5,&#x27;F38 B120 F38 B-48&#x27;),cube:r(3,&#x27;F40 B90&#x27;)+&#x27; Z90 &#x27;+r(2,&#x27;F40 B90&#x27;)+&#x27; Z90 &#x27;+r(3,&#x27;F40 B-90&#x27;),square:r(3,&#x27;F40 B90&#x27;)+&#x27; F40&#x27;};
+const post=(u,b)=&gt;fetch(u,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;text/plain&#x27;},body:b||&#x27;-&#x27;}).then(x=&gt;x.text()).then(x=&gt;$(&#x27;m&#x27;).textContent=x).catch(()=&gt;$(&#x27;m&#x27;).textContent=&#x27;No connection to the bender&#x27;);
+$(&#x27;stop&#x27;).onclick=()=&gt;post(&#x27;/stop&#x27;);$(&#x27;go&#x27;).onclick=()=&gt;post(&#x27;/run&#x27;,$(&#x27;t&#x27;).value);
+document.querySelectorAll(&#x27;[data-c]&#x27;).forEach(b=&gt;b.onclick=()=&gt;post(&#x27;/run&#x27;,b.dataset.c));
+document.querySelectorAll(&#x27;[data-p]&#x27;).forEach(b=&gt;b.onclick=()=&gt;$(&#x27;t&#x27;).value=P[b.dataset.p]);
+setInterval(()=&gt;fetch(&#x27;/status&#x27;).then(x=&gt;x.text()).then(x=&gt;$(&#x27;s&#x27;).textContent=x).catch(()=&gt;$(&#x27;s&#x27;).textContent=&#x27;No connection&#x27;),700);
+&lt;/script&gt;&lt;/html&gt;)HTML&quot;;
+
+void webTask(void*) {
+  server.on(&quot;/&quot;, [] { server.send_P(200, &quot;text/html&quot;, PAGE); });
+  server.on(&quot;/status&quot;, [] { server.send(200, &quot;text/plain&quot;, statusText()); });
+  server.on(&quot;/stop&quot;, HTTP_POST, [] { stopReq = true; server.send(200, &quot;text/plain&quot;, &quot;Stopping&quot;); });
+  server.on(&quot;/run&quot;, HTTP_POST, [] {
+    String err = submit(server.arg(&quot;plain&quot;));
+    server.send(err.length() ? 400 : 200, &quot;text/plain&quot;, err.length() ? err : String(&quot;OK&quot;));
+  });
+  server.begin();
+  for (;;) { server.handleClient(); vTaskDelay(pdMS_TO_TICKS(2)); }
+}
+
+void setup() {
+  pinMode(DRV_EN, OUTPUT);
+  digitalWrite(DRV_EN, HIGH);              // motors off until the first run
+  pinMode(HOME_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.setTimeout(50);
+
+  prefs.begin(&quot;bender&quot;, false);
+  for (Setting&amp; s : cfg) s.value = prefs.getFloat(s.name, s.value);
+
+  feeder.setPinsInverted(FEED_REV);
+  zaxis.setPinsInverted(Z_REV);
+  bender.setPinsInverted(BEND_REV);
+
+  pin.setPeriodHertz(50);
+  pin.attach(SERVO_PIN, 500, 2400);
+  pin.write((int)cfg[PINDOWN].value);
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(AP_NAME, AP_PASS);
+  // Wi-Fi and web page on core 0, step pulses on core 1
+  xTaskCreatePinnedToCore(webTask, &quot;web&quot;, 8192, nullptr, 1, nullptr, 0);
+  Serial.printf(&quot;Join Wi-Fi \&quot;%s\&quot; and open http://192.168.4.1\n&quot;, AP_NAME);
+}
+
+void loop() {
+  if (ready.exchange(false)) {
+    runProgram();
+    busy = false;
+    Serial.println(statusText());
+  }
+  if (Serial.available()) {
+    String err = submit(Serial.readStringUntil(&#x27;\n&#x27;));
+    Serial.println(err.length() ? err : String(&quot;OK&quot;));
+  }
+  delay(2);
+}
+</pre>
+</div></section>
+
+<section class="band soft" id="start"><div class="in"><h2>First start, without wire</h2>
+<p>Wear eye protection and keep fingers away from the gears. Keep a hand near the emergency stop.</p>
+<ol><li>Power off. Turn the bending head by hand from the switch to 135° past its rest position. If anything hits, change <code>HEAD_MIN</code> and <code>HEAD_MAX</code> in the code.</li>
+<li>Set the head near its rest position and turn the hollow shaft so that its cables hang untwisted. The shaft has no switch, so its position at power-up becomes zero.</li>
+<li>Power on, join the Wi-Fi network <strong>WireBender</strong> and open <code>http://192.168.4.1</code>.</li>
+<li>Press <strong>Home</strong>. The head should move towards the switch, touch it and back off. If it goes the wrong way, hit the emergency stop and set <code>BEND_REV</code> to true.</li>
+<li>Try <strong>Feed 10</strong> and <strong>Z 15</strong>. Fix a reversed axis with <code>FEED_REV</code> or <code>Z_REV</code>.</li>
+<li>Press <strong>Bend 45</strong>, then <strong>Bend -45</strong>. For the second one the pin should drop, pass under the wire and rise on the other side.</li></ol>
+<p>The red STOP on the web page halts the moves, and the next run homes again. It depends on Wi-Fi, so use the physical button in an emergency. After that, straighten the shaft cables by hand before switching on.</p>
+</div></section>
+
+<section class="band" id="calibrate"><div class="in"><h2>Calibrate for your wire</h2>
+<p>Wire springs back, so the head must turn further than the bend you want. Two test bends tell the firmware how much. Paste each result line into the program box on the bender's page and run it. Settings survive a restart; send one line at a time.</p>
+<div class="two"><div><h3>Feed length</h3>
+<p>Run <code>F100</code>, measure how much wire came out.</p>
+<label for="fs">Current feed setting<input id="fs" type="number" step="any" value="93"></label>
+<label for="fm">Measured length, mm<input id="fm" type="number" step="any" value="98"></label>
+<pre id="fo"></pre>
+<h3>Pin and rest position</h3>
+<p>At rest the pin should almost touch one side of the wire. Adjust with <code>SET home 94.5</code>, then home again. If the pin hits the wire when it comes up on the far side, raise <code>SET gap 43</code>. Use <code>SET pinup</code> and <code>SET pindown</code> for the servo angles.</p></div>
+<div><h3>Bend angle</h3>
+<p>Run <code>F40 B45 F40</code> and <code>F40 B90 F40</code>. Measure how far each piece turned from straight. The numbers below are examples.</p>
+<div class="two" style="grid-template-columns:1fr 1fr;gap:0 16px"><label for="g0">Current gain<input id="g0" type="number" step="any" value="1.08"></label><label for="o0">Current offset<input id="o0" type="number" step="any" value="0"></label>
+<label for="m1">B45 measured, °<input id="m1" type="number" step="any" value="40"></label><label for="m2">B90 measured, °<input id="m2" type="number" step="any" value="84"></label></div>
+<pre id="bo"></pre>
+<h3>Rotation</h3><p>If shapes that should have square corners in 3D look twisted, raise <code>SET zgain 1.05</code> a little at a time. The wire itself twists and takes up some of the turn.</p></div></div>
+</div></section>
+
+<section class="band soft" id="shapes"><div class="in"><h2>Write a shape and preview it</h2>
+<div class="two"><div><p><code>F40</code> feeds 40 mm. <code>B90</code> bends one way and <code>B-90</code> the other. <code>Z90</code> rotates the bending head for the next bend, <code>R</code> returns it to zero and <code>P500</code> waits half a second.</p>
+<label for="prog">Program<textarea id="prog" spellcheck="false"></textarea></label>
+<div class="btns" id="pre"></div><button class="main" id="cp">Copy program</button>
+<p id="pm" role="status" style="margin-top:12px"></p></div>
+<div><svg id="view" role="img" aria-label="3D preview of the bent wire. Drag to rotate."></svg><p class="fine" style="margin-top:8px">Drag sideways or use the slider to turn it. The dot marks the first wire out. The preview doesn't check whether the wire hits the machine.</p><label for="turn">Turn<input id="turn" type="range" min="-180" max="180" value="35" style="padding:0"></label></div></div>
+<p>Keep the first and last lengths at 20 mm or more, and leave Z between −180° and 180°. When a shape is done, cut the wire at the nozzle, then send <code>R</code> to unwind.</p>
+</div></section>
+
+<section class="band" id="faults"><div class="in"><h2>When something goes wrong</h2>
+<table class="stack"><thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Motor buzzes but won't turn</td><td>Coils mixed up</td><td>Power off and pair the wires again with the meter</td></tr>
+<tr><td>Bender skips on the bend</td><td>Wire too strong for the motor</td><td>Use thinner or softer wire, raise the current slightly, or fit the NEMA 23</td></tr>
+<tr><td>Feeder grinds the wire</td><td>Straightener too tight or line not straight</td><td>Loosen the rollers, realign, then add spring tension. Steel wire wears brass gears, so use a hardened one</td></tr>
+<tr><td>"Home switch not found"</td><td>Head runs the wrong way, or the switch is wired normally open</td><td>Set BEND_REV, or move to the other switch contact</td></tr>
+<tr><td>"Stuck open"</td><td>Broken endstop wire or plug</td><td>Check for a connection between pin 32 and GND</td></tr>
+<tr><td>ESP32 restarts when the pin moves</td><td>Servo pulls the 5 V line down</td><td>Add the 1000 µF capacitor and use thicker, separate servo wires from the buck</td></tr>
+<tr><td>Bends vary from piece to piece</td><td>Loose pinion, or a new roll of wire</td><td>Tighten the pinion, then repeat the two test bends</td></tr>
+<tr><td>Driver cuts out when hot</td><td>Too much current or no airflow</td><td>Lower the trimmer voltage and check the fan</td></tr></tbody></table>
+<h3>Credits and sources</h3>
+<p>The mechanical design, printed parts and basic bending sequence come from <a href="https://howtomechatronics.com/projects/arduino-3d-wire-bending-machine/">How To Mechatronics</a>. The firmware here is new. Motor details: <a href="https://solarbotics.com/?p=177110">42-34</a> and <a href="https://grobotronics.com/creality-3d-42-40-stepper-motor.html?sl=en">42-40</a> listings. Driver details: <a href="https://global.bttwiki.com/TMC2209.html">BIGTREETECH TMC2209 guide</a>.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+$('bom').innerHTML=[
+['ESP32 board','ESP32-WROOM-32 development board, 30 or 38 pin',8],
+['3 × TMC2209 modules','Step/direction type with heatsinks',15],
+['3 × stepper driver carriers','"42 stepper driver expansion board" with screw terminals and capacitor',9],
+['Buck converter','24 V in, 5 V out, 5 A',5],
+['Servo','MG996R, metal gears',8],
+['Emergency stop, fuse holder, 5 A fuse','Latching mushroom button rated for 24 V DC, 10 A',10],
+['2 × 6202 bearings','15 × 35 × 11 mm, for the hollow shaft',6],
+['6 × 608 bearings','8 × 22 × 7 mm, five for the straightener and one for the bender gear. Check that one against the printed part',6],
+['Copper tube','15 mm outside diameter, 300 mm long, plus a small offcut for the pin',8],
+['Hardened extruder gear and metal arm','MK8 size, 5 mm bore. Optional for soft wire, needed for steel',12],
+['Plywood and fasteners','18 mm and 8 mm sheet; M3, M4, M6 and M8 bolts, nuts and washers',20],
+['Wire and small parts','18 AWG for 24 V, 22 AWG for signals, 1000 µF 10 V capacitor',8]
+].map((r,i,a)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>$${r[2]}</td></tr>`+(i==a.length-1?`<tr><td>Total</td><td>Without optional upgrades</td><td><strong>About $${a.reduce((s,x)=>s+x[2],0)}</strong></td></tr><tr><td>Optional: more strength</td><td>NEMA 23 motor (1.26 N·m, 2.8 A), DM542 driver, ULN2003 board</td><td>$55</td></tr>`:'')).join('');
+const num=i=>parseFloat($(i).value);
+const tq=()=>{const d=num('dia'),need=num('mat')*d**3/4000,have=num('mot')*.6*.85*30/18,p=need/have,feed=d>1.6;
+$('tv').textContent=p<=.7?'Yes, with room to spare':p<=1.05?'Borderline: test it':'No, the motor will stall';
+$('tb').className='bar'+(p>1.05?' no':'');$('tb').firstChild.style.width=Math.min(100,p*100)+'%';
+$('tt').textContent=`Needs about ${need.toFixed(2)} N·m. The head has about ${have.toFixed(2)} N·m.`+(feed?' This is also too thick for the Ender extruder and PTFE guide, so it needs a different feeder.':'')};
+['mat','dia','mot'].forEach(i=>$(i).addEventListener('input',tq));tq();
+const cal=()=>{const f=num('fs')*100/num('fm');$('fo').textContent=num('fm')>0&&f>=10&&f<=500?`SET feed ${f.toFixed(2)}`:'Check the measured length';
+const g=num('g0'),o=num('o0'),a=num('m1'),b=num('m2'),G=g*45/(b-a),O=g*45+o-G*a;
+$('bo').textContent=b>a&&a>0&&G>=.8&&G<=1.6&&O>=-10&&O<=30?`SET gain ${G.toFixed(3)}\nSET offset ${O.toFixed(1)}`:'These numbers fall outside the usual range.\nMeasure again and check for slipping.'};
+['fs','fm','g0','o0','m1','m2'].forEach(i=>$(i).addEventListener('input',cal));cal();
+const copy=async(el,t,say)=>{try{await navigator.clipboard.writeText(t);say.textContent='Copied'}catch{if(el.select)el.select();else getSelection().selectAllChildren(el);say.textContent='Selected. Press Ctrl+C'}};
+$('copy').onclick=()=>copy($('code'),$('code').textContent,$('copied'));
+$('cp').onclick=()=>copy($('prog'),$('prog').value,$('pm'));
+const r=(n,s)=>Array(n).fill(s).join(' '),shapes={Cube:r(3,'F40 B90')+' Z90 '+r(2,'F40 B90')+' Z90 '+r(3,'F40 B-90'),Star:r(5,'F38 B120 F38 B-48'),Square:r(3,'F40 B90')+' F40',Zigzag:'F20 '+r(4,'B90 F30 B-90 F30'),Spiral:r(14,'F18 B45 Z8')};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const rot=(v,k,deg)=>{const t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t),x=cross(k,v),d=v[0]*k[0]+v[1]*k[1]+v[2]*k[2];return v.map((q,i)=>q*c+x[i]*s+k[i]*d*(1-c))};
+const draw=()=>{let p=[0,0,0],d=[1,0,0],n=[0,0,1],z=0,len=0,bends=0,err='';const pts=[p];
+for(const w of $('prog').value.trim().split(/\s+/)){const op=(w[0]||'').toUpperCase(),t=w.slice(1),v=+t;
+if(op=='R'||op=='H'?t:!('FBZP'.includes(op)&&op&&t&&isFinite(v))){err=w?`"${w}" isn't a command`:'Type a program';break}
+if(op=='F'){if(v<=0||v>1000){err=w+': feed more than 0, up to 1000 mm';break}p=p.map((q,i)=>q+d[i]*v);pts.push(p);len+=v}
+if(op=='B'){if(v>125||v<-118){err=w+': too far for the head with default settings';break}d=rot(d,n,v);if(v)bends++}
+if(op=='Z'){z+=v;n=rot(n,d,v);if(Math.abs(z)>180){err=w+': total rotation passes 180°';break}}
+if(op=='R'){n=rot(n,d,-z);z=0}}
+$('pm').textContent=err||`${len} mm of wire, ${bends} bend${bends==1?'':'s'}`;
+const a=num('turn')*Math.PI/180,q=pts.map(([x,y,k])=>{const X=x*Math.cos(a)+k*Math.sin(a),K=k*Math.cos(a)-x*Math.sin(a);return[X,-(y*.88)+K*.47]});
+const W=$('view').clientWidth||500,H=340,xs=q.map(e=>e[0]),ys=q.map(e=>e[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min((W-60)/(x1-x0||1),(H-60)/(y1-y0||1),6);
+const P=q.map(e=>[(e[0]-(x0+x1)/2)*s+W/2,(e[1]-(y0+y1)/2)*s+H/2].map(e=>e.toFixed(1)));
+$('view').setAttribute('viewBox',`0 0 ${W} ${H}`);
+$('view').innerHTML=`<polyline points="${P.map(e=>e.join()).join(' ')}" fill="none" stroke="#ffb184" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="8" fill="#ffd62e"/>`};
+$('pre').innerHTML=Object.keys(shapes).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('pre').onclick=e=>{const k=e.target.dataset.k;if(k){$('prog').value=shapes[k];$('prog').dispatchEvent(new Event('input',{bubbles:true}))}};
+$('prog').value=shapes.Cube;$('prog').addEventListener('input',draw);$('turn').addEventListener('input',draw);
+let sx=null,sv=0;$('view').onpointerdown=e=>{sx=e.clientX;sv=num('turn');$('view').setPointerCapture(e.pointerId)};
+$('view').onpointermove=e=>{if(sx!==null){$('turn').value=((sv+(e.clientX-sx)*.6+540)%360+360)%360-180;draw()}};
+$('view').onpointerup=$('view').onpointercancel=()=>sx=null;
+const ro=new ResizeObserver(draw);ro.observe($('view'));draw();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+</body></html>

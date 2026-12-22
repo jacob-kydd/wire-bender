@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.claude/
+esp32_wire_bender/build/
+esp32_wire_bender/secrets.h
+web/build/

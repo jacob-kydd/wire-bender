@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire bender</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23171a1d'/><path d='M5 24h8V9h14' fill='none' stroke='%23e88f58' stroke-width='4'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#0f1113;--panel:#171a1d;--ink:#e3e6e8;--mut:#9aa4ad;--line:#2b3036;--edge:#4b545d;--gr:#4fd68a;--am:#f0b23c;--soft:#1d2125;--bad:#ff8b85;--sans:"Segoe UI",system-ui,Arial,sans-serif;--mono:"Cascadia Mono","Cascadia Code",Consolas,Menlo,monospace}
+*{box-sizing:border-box;min-width:0;scrollbar-color:#3a4a66 transparent}
+[hidden]{display:none!important}
+::selection{background:var(--gr);color:#08110b}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+h1{font:600 18px/1.3 var(--mono);margin:0;color:var(--ink);white-space:nowrap}
+h1::before{content:"~/" / "";color:var(--gr)}h1::after{content:"" / "";display:inline-block;width:9px;height:18px;margin-left:7px;background:var(--gr);vertical-align:-3px;animation:b 1.2s steps(2,jump-none) infinite}
+@keyframes b{to{opacity:0}}
+h2{font:600 15px/1.4 var(--mono);margin:0 0 8px}
+h2::before,#shell>label::before,#prog label[for=code]::before{content:"> " / "";color:var(--gr)}
+p{margin:0 0 10px;max-width:62ch}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:5px;min-height:42px;padding:8px 12px}
+input,textarea{background:#0b0d0e;caret-color:var(--gr)}input,textarea,select{font-size:16px}
+input:hover,textarea:hover,select:hover{border-color:#76818b}
+::placeholder{color:#818b94;opacity:1}
+textarea{display:block;width:100%;resize:vertical}
+button{cursor:pointer;font-weight:600;background:#22272b}
+button:hover:not(:disabled){background:#2c3237;border-color:#76818b}
+button:active:not(:disabled){background:#1a1e21}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:var(--gr);border-color:var(--gr);color:#07130c}
+button.main:hover:not(:disabled){background:#6be3a0;border-color:#6be3a0}
+button.main:active:not(:disabled){background:#3fbd76}
+:focus-visible{outline:2px solid var(--gr);outline-offset:2px}
+.fine{font-size:14px;color:var(--mut)}
+.err{color:var(--bad);font-weight:600}
+label{font-weight:600;font-size:14px}
+
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px 20px;padding:10px 20px}
+#link option{color:var(--ink);background:var(--panel)}
+#state{flex:1;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;--led:var(--mut)}
+#state::before{content:"" / "";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--led)}
+#state[data-s=ready]{--led:var(--gr)}#state[data-s=busy]{--led:var(--am)}#state[data-s=off]{--led:#ff4d4d;color:var(--bad)}
+#stop{background:#cf1f2b;border:1px solid #ff6b70;color:#fff;font-size:19px;font-weight:700;letter-spacing:.02em;padding:8px 32px;min-height:50px}
+#stop:hover:not(:disabled){background:#e5303c;border-color:#fff}#stop:focus-visible{outline-color:#fff}
+#alarm{background:#c8102e;color:#fff;font-weight:700;padding:14px 20px;font-size:17px}
+
+main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;min-height:calc(100vh - 74px)}
+#side{background:var(--panel);border-right:1px solid var(--line);padding:0 20px 28px}
+[role=tablist]{display:flex;border-bottom:1px solid var(--line);margin:0 -20px 18px;padding:0 20px;gap:4px;background:var(--bg)}
+[role=tab],[role=tab]:hover:not(:disabled){border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:12px 10px 9px;color:var(--mut)}
+[role=tab]:hover:not(:disabled){color:var(--ink)}
+[role=tab][aria-selected=true]{color:var(--ink)!important;border-color:var(--gr)!important}
+
+#work{display:flex;flex-direction:column}
+#stage{position:relative;background:#15181b;flex:1;min-height:340px;display:flex}
+#view{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y;display:block;font-family:var(--mono)}
+#names,#phase{font-family:var(--sans)}
+#view:active{cursor:grabbing}
+#tools{position:absolute;right:12px;top:12px;display:grid;gap:8px;justify-items:end}#tools .row{gap:6px;margin:0}
+#tools button,#simbar button{font-size:14px}
+#names~#stats,#stats{z-index:1}#stats{position:absolute;left:16px;top:14px;margin:0;pointer-events:none;font-variant-numeric:tabular-nums;max-width:55%}
+#stats strong{display:block;font-size:20px;line-height:1.3}#stats{padding:6px 10px;background:#101315cc;border-radius:5px;font-family:var(--mono);font-size:14px;color:#c5ccd1}#stats strong{color:var(--ink)}
+#ref{position:absolute;left:16px;bottom:56px;max-width:150px;max-height:120px;border:1px solid var(--edge);border-radius:4px}
+#prog{padding:16px 20px 24px;border-top:1px solid var(--line);background:var(--panel)}
+#prog label[for=code],#shell>label{font:600 15px/1.4 var(--mono)}
+#code{height:92px;font-family:var(--mono);font-size:15px}
+#code,#term{font-family:var(--mono);background:#000;color:#39ff6a;caret-color:#39ff6a}#code::selection{background:#39ff6a;color:#000}
+#prog{display:grid;grid-template-columns:1.3fr 1fr;gap:16px 24px}
+#shell{display:flex;flex-direction:column}#term{border:1px solid var(--edge);border-radius:5px;margin-top:4px;flex:1;display:flex;flex-direction:column;font-size:14px}
+#term:focus-within{border-color:var(--gr)}
+#out{flex:1 1 90px;height:90px;overflow:auto;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#line{display:flex;align-items:center;padding-left:12px;white-space:nowrap}#cmd{flex:1;border:0;background:none;color:#39ff6a;caret-color:#39ff6a;outline:0;padding-left:8px}
+#cmd::placeholder{color:#4f9a63}
+#machine{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+[aria-pressed=true]{border-color:var(--gr)!important;color:var(--gr)}
+#names{transition:opacity .25s;position:absolute;inset:0;pointer-events:none;overflow:hidden}#names svg{position:absolute;inset:0;width:100%;height:100%}
+#names span{position:absolute;left:0;top:0;height:24px;line-height:22px;padding:0 7px;font-size:13px;white-space:nowrap;border-radius:4px;background:#101315d9;border:1px solid #5a646d;color:var(--ink)}
+#phase{position:absolute;left:16px;bottom:16px;margin:0;max-width:min(52%,560px);padding:9px 14px;border-radius:5px;background:#101315e6;border:1px solid var(--am);color:var(--am);font-weight:600;pointer-events:none}
+#simbar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row,.gap{margin-top:12px}
+#now{font-weight:600;margin:0;color:var(--am)}
+
+#drop{border:1px dashed var(--edge);border-radius:5px;padding:12px;display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+#drop.over{background:var(--soft);border-color:var(--gr)}
+#thumb{width:72px;height:72px;object-fit:cover}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{font-weight:400;font-size:14px;min-height:36px;padding:4px 11px}
+#result{background:var(--soft);margin:18px -20px 0;padding:16px 20px;border-block:1px solid var(--line)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.nums input{display:block;width:100%;margin-top:3px}
+#wait{display:flex;gap:10px;align-items:center;color:var(--am)}
+#wait::before{content:"" / "";flex:none;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--am);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#wait::before{animation-duration:4s}h1::after{animation:none}}
+
+.axis{border-bottom:1px solid var(--line);padding:0 0 16px;margin:0 0 16px}
+.jog{display:grid;grid-template-columns:104px 1fr 1fr;gap:8px}
+.jog .wide{grid-column:span 2}
+.unit{position:relative}.unit input{width:100%;padding-right:36px}.unit span{position:absolute;right:12px;top:10px;color:var(--mut)}
+kbd{display:inline-block;min-width:24px;margin-left:8px;padding:1px 6px;border:1px solid #76818b;border-bottom-width:2px;border-radius:4px;background:#0b0d0e;color:var(--ink);font:600 13px/19px var(--mono);text-align:center;vertical-align:1px}
+kbd.pad{font:700 16px/19px "Segoe UI Symbol",var(--sans)}
+#stop kbd{background:#7d1018;border-color:#ff9a9e;color:#fff}
+[data-act].hit:not(:disabled),[data-act].hit{border-color:var(--gr);box-shadow:0 0 0 2px #4fd68a55}
+#binds{background:var(--soft);margin:0 -20px 18px;padding:12px 20px;border-block:1px solid var(--line)}#binds .row{justify-content:flex-start!important}#binds p{margin:8px 0}
+#mode-kb,#mode-pad{font-weight:600;color:var(--mut)}#binds:not(.pad) #mode-kb,#binds.pad #mode-pad{color:var(--ink)}
+#mode{position:relative;width:54px;min-height:30px;height:30px;padding:0;border-radius:15px;background:#0b0d0e}#mode i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--gr);transition:left .15s}.pad #mode i{left:27px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px}.check input{min-height:0;width:20px;height:20px;margin:0;flex:none;accent-color:var(--gr)}
+#log{font-size:14px;margin:8px 0 0;max-height:120px;overflow:auto;overflow-wrap:anywhere;font-family:var(--mono);color:var(--gr)}
+.set{display:grid;grid-template-columns:1fr 96px 76px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.set small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.set button{padding-inline:8px}.nums input,.jog input,.set input{font-family:var(--mono)}
+@media(max-width:820px){
+ header{flex-wrap:wrap;padding:10px 16px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#ref{max-width:84px;max-height:72px}#stats{font-size:14px}#state{order:3;flex-basis:100%}#stop{margin-left:auto}
+ main{display:flex;flex-direction:column}#work{display:contents}#stage{order:1;flex:none;height:440px;min-height:0}#stats{max-width:none!important;top:auto!important;bottom:64px}#tools{left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:space-between}#tools button,#simbar button{padding:6px 9px}#phase{bottom:auto;top:116px;left:12px;right:12px;max-width:none;font-size:14px;padding:6px 10px}#simbar label,#v-names{display:none}#side{order:2;border:0;padding:0 16px 20px}#prog{order:3;padding:16px;grid-template-columns:minmax(0,1fr)}
+ [role=tablist]{margin:0 -16px 16px;padding:0 16px}#binds{margin:0 -16px 16px;padding:12px 16px}#result{margin:18px -16px 0;padding:16px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/":"./addons/"}}</script></head><body>
+<header>
+  <h1>Wire bender</h1>
+  <select id="link" aria-label="Machine"><option value="sim">Simulator</option><option value="real">Real bender</option></select>
+  <div id="state" role="status"></div>
+  <button id="stop" data-act="stop" title="Esc also stops">STOP</button>
+</header>
+<div id="alarm" role="alert" hidden></div>
+<main>
+<section id="side" aria-label="Controls">
+  <div role="tablist" aria-label="Controls">
+    <button role="tab" id="t-shape" aria-controls="p-shape">Make a shape</button>
+    <button role="tab" id="t-manual" aria-controls="p-manual">Manual</button>
+    <button role="tab" id="t-setup" aria-controls="p-setup">Setup</button>
+  </div>
+
+  <div role="tabpanel" id="p-shape" aria-labelledby="t-shape">
+    <label for="ask">Describe it, add a photo, or both</label>
+    <textarea id="ask" rows="4" placeholder="A wall hook, 60 mm tall, with a 25 mm opening"></textarea>
+    <div id="drop">
+      <img id="thumb" alt="Your photo" hidden>
+      <div><div class="row"><button id="pick">Add a photo</button><button id="unpick" hidden>Remove</button></div>
+      <span class="fine">Or drop or paste one here</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <button class="main" id="make">Make the shape</button>
+    <p id="wait" class="gap" role="status" hidden></p>
+    <p id="askerr" class="err gap" role="alert" hidden></p>
+
+    <div id="result" hidden>
+      <h2 id="rname"></h2><p id="rnote"></p><p id="rfix" class="fine"></p>
+      <div class="nums">
+        <label for="size">Longest side, mm<input id="size" type="number" min="10" max="1000" step="1"></label>
+        <label for="step">Curve pieces, mm<input id="step" type="number" min="4" max="40" step="1" value="8"></label>
+      </div>
+      <p class="fine">Shorter curve pieces look rounder but take more bends.</p>
+      <label for="tweak">Change something</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="tweak" style="flex:1" placeholder="Make the hook deeper"><button id="again">Change it</button></div>
+    </div>
+
+    <h2 style="margin-top:22px">Or start from a preset</h2>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div role="tabpanel" id="p-manual" aria-labelledby="t-manual" hidden>
+    <p class="fine">Each button moves the machine straight away. If it has not been homed, it homes first.</p>
+    <div id="binds">
+      <div class="row" style="justify-content:space-between"><span id="mode-kb">Keyboard</span><button id="mode" role="switch" aria-checked="false" aria-label="Use a PS5 controller instead of the keyboard"><i></i></button><span id="mode-pad">PS5 controller</span></div>
+      <p id="padmsg" class="fine" role="status"></p>
+      <div class="row"><button id="stepper" data-act="step"><span>Step size: normal</span></button><span class="fine" id="bindnote"></span></div>
+    </div>
+    <div class="axis"><h2>Feed wire</h2>
+      <div class="jog"><div class="unit"><input id="jf" type="number" value="10" min="0.1" max="1000" step="any" aria-label="Feed length, mm"><span>mm</span></div><button data-jog="F" data-act="feed" class="wide">Feed forward</button></div>
+      <div class="chips" data-for="jf" data-v="1 5 10 20 40"></div></div>
+    <div class="axis"><h2>Bend</h2>
+      <div class="jog"><div class="unit"><input id="jb" type="number" value="45" min="0.1" max="125" step="any" aria-label="Bend angle, degrees"><span>°</span></div><button data-jog="B-" data-act="bend-">Bend −</button><button data-jog="B" data-act="bend+">Bend +</button></div>
+      <div class="chips" data-for="jb" data-v="15 30 45 60 90"></div>
+      <p class="fine" id="blim" style="margin:0"></p></div>
+    <div class="axis"><h2>Rotate the head</h2>
+      <div class="jog"><div class="unit"><input id="jz" type="number" value="15" min="0.1" max="180" step="any" aria-label="Rotation, degrees"><span>°</span></div><button data-jog="Z-" data-act="turn-">Turn −</button><button data-jog="Z" data-act="turn+">Turn +</button></div>
+      <div class="chips" data-for="jz" data-v="5 15 45 90"></div>
+      <div class="row"><button data-send="R" data-act="zero">Back to zero</button><span class="fine">Unwinds the cables</span></div></div>
+    <div class="row"><button data-send="H" data-act="home">Home the bender</button></div>
+    <label class="check gap"><input type="checkbox" id="rec">Record my moves as a program</label>
+    <p id="log" aria-live="polite"></p>
+  </div>
+
+  <div role="tabpanel" id="p-setup" aria-labelledby="t-setup" hidden>
+    <p class="fine" id="setnote"></p>
+    <div id="sets"></div>
+    <label class="check gap"><input type="checkbox" id="mirror">Mirror 3D shapes</label>
+    <p class="fine">Turn this on if 3D shapes come out as the mirror image of the preview. Flat shapes are not affected.</p>
+    <button id="hand">Load a test piece</button>
+  </div>
+</section>
+
+<section id="work" aria-label="Preview and program">
+  <div id="stage">
+    <svg id="view" role="img" aria-label="3D preview of the bent wire. Drag to turn it."></svg>
+    <p id="stats"></p>
+    <p id="phase" role="status" hidden></p>
+    <div id="tools"><div class="row" role="group" aria-label="Show"><button id="v-machine">Machine</button><button id="v-shape">Shape</button><button id="v-names">Names</button></div>
+    <div id="views" class="row" role="group" aria-label="Camera"><button data-cam="front" data-v="0,0">Front</button><button data-cam="top" data-v="0,89.9">Top</button><button data-cam="3d" data-v="35,28">3D</button><button data-cam="head" id="c-head">Head</button></div></div>
+    <div id="simbar"><label for="speed">Speed</label><select id="speed"><option value="0.25">¼×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="12">12×</option></select><button id="pause" data-act="pause" disabled>Pause</button><button id="cut">Cut wire</button></div>
+    <img id="ref" alt="Your photo, for comparison" hidden>
+  </div>
+  <div id="prog"><div>
+    <div class="row" style="justify-content:space-between"><label for="code">Program</label><span class="fine">F feeds mm, B bends, Z rotates. Or G-code: G1 X feeds, Y bends, Z rotates</span></div>
+    <textarea id="code" spellcheck="false" class="gap" style="margin-top:4px"></textarea>
+    <p id="msg" role="status" class="gap" style="margin-bottom:0"></p>
+    <div class="row"><button class="main" id="run"></button><button id="conv">Show as G-code</button><button id="copy">Copy</button><p id="now"></p></div>
+    <p id="hit" class="err gap" role="status" hidden></p>
+  </div>
+  <div id="shell"><label for="cmd">Command line</label>
+    <div id="term"><div id="out" role="log" tabindex="0" aria-label="Command output"></div>
+    <div id="line"><span aria-hidden="true">bender:~$</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="F40 B90, G1 X40, help"></div></div>
+  </div></div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>

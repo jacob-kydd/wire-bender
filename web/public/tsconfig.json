@@ -1,0 +1,15 @@
+{
+  // The page. Browsers cannot run TypeScript, so this is compiled into ../build.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": [],
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": ".",
+    "outDir": "../build",
+    "inlineSourceMap": true,
+    "inlineSources": true
+  },
+  "include": ["*.ts"]
+}
