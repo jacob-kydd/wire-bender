@@ -434,7 +434,7 @@ $('views').onclick = e => {
 };
 
 // ---------- Machine or shape in the big window ----------
-const names = (): boolean => store('names') ?? innerWidth > 1100;
+const names = (): boolean => store('names') ?? false;
 async function pickView() {
   const want = bot === sim && store('view') !== 'shape';
   if (want && !machine) {
