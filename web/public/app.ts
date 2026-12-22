@@ -25,6 +25,9 @@ const show = (el: HTMLElement, text?: string | false | null) => { el.hidden = !t
 const store = (k: string, v?: unknown) => { try { v === undefined ? 0 : localStorage.setItem('wb-' + k, JSON.stringify(v)); return JSON.parse(localStorage.getItem('wb-' + k) ?? 'null'); } catch { return v ?? null; } };
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
+// server.ts only answers at these addresses. Anywhere else (GitHub Pages) the page is on its own: simulator only.
+const hosted = !['localhost', '127.0.0.1'].includes(location.hostname);
+
 // ---------- Machines. Both take the same commands and give the firmware's status text ----------
 const call = async (path: string, body?: string) => {
   let r: Response;
@@ -391,7 +394,7 @@ $('again').onclick = async () => {
 $('tweak').onkeydown = e => { if (e.key === 'Enter') $('again').click(); };
 
 async function takePhoto(f?: File) {
-  if (!f?.type.startsWith('image/')) return;
+  if (hosted || !f?.type.startsWith('image/')) return;
   try {
     const img = await createImageBitmap(f), k = Math.min(1, 1500 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
@@ -495,7 +498,8 @@ $('cmd').onkeydown = e => {
 $('code').oninput = refresh;
 
 $('code').value = store('code') ?? PRESETS.Heart.program;
-if (store('link') === 'real') { $('link').value = 'real'; bot = real; link++; }
+$('hosted').hidden = !hosted; $('claude').hidden = $('link').hidden = hosted;
+if (!hosted && store('link') === 'real') { $('link').value = 'real'; bot = real; link++; }
 tab(TABS.includes(store('tab')) ? store('tab') : 'shape');
 if ([...$('speed').options].some(o => o.value === store('speed'))) $('speed').value = store('speed');
 sim.rate = +$('speed').value;

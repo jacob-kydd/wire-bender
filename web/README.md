@@ -12,6 +12,10 @@ ignores. After changing the page, run `npm run build` and refresh. `npm test` ch
 
 It opens on the simulator, so no machine is needed to try it.
 
+Pushing to `main` publishes the simulator to [GitHub Pages](https://jacob-kydd.github.io/wire-bender/). There is no server
+there, so that copy hides the real bender and the Claude shapes. `npm run site` builds the same files into `site/`. If the
+page needs a new file from three.js, add it to `FILES` in `server.ts` and to the `site` script.
+
 ## The 3D simulator
 
 The model moves the way the firmware moves the real machine. Drag to turn it, scroll to zoom, or use **Head** for a

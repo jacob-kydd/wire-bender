@@ -9,7 +9,9 @@ simulator. You can try the simulator without building anything.
 
 ## Try the simulator
 
-You need [Node.js](https://nodejs.org) 26 or newer.
+**[Open it in your browser](https://jacob-kydd.github.io/wire-bender/)**. Nothing to install.
+
+To run it on your own computer, which you need for a real bender or for making shapes with Claude, you need [Node.js](https://nodejs.org) 26 or newer.
 
     cd web
     npm install

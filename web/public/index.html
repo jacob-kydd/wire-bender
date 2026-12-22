@@ -130,6 +130,8 @@ kbd.pad{font:700 16px/19px "Segoe UI Symbol",var(--sans)}
   </div>
 
   <div role="tabpanel" id="p-shape" aria-labelledby="t-shape">
+    <p id="hosted" class="fine" hidden>This is the online simulator. To make shapes from a description or photo, or to run a real bender, <a href="https://github.com/jacob-kydd/wire-bender#readme">run it on your computer</a>.</p>
+    <div id="claude">
     <label for="ask">Describe it, add a photo, or both</label>
     <textarea id="ask" rows="4" placeholder="A wall hook, 60 mm tall, with a 25 mm opening"></textarea>
     <div id="drop">
@@ -141,6 +143,7 @@ kbd.pad{font:700 16px/19px "Segoe UI Symbol",var(--sans)}
     <button class="main" id="make">Make the shape</button>
     <p id="wait" class="gap" role="status" hidden></p>
     <p id="askerr" class="err gap" role="alert" hidden></p>
+    </div>
 
     <div id="result" hidden>
       <h2 id="rname"></h2><p id="rnote"></p><p id="rfix" class="fine"></p>
@@ -153,7 +156,7 @@ kbd.pad{font:700 16px/19px "Segoe UI Symbol",var(--sans)}
       <div class="row" style="flex-wrap:nowrap"><input id="tweak" style="flex:1" placeholder="Make the hook deeper"><button id="again">Change it</button></div>
     </div>
 
-    <h2 style="margin-top:22px">Or start from a preset</h2>
+    <h2 style="margin-top:22px">Start from a preset</h2>
     <div class="chips" id="presets"></div>
   </div>
 

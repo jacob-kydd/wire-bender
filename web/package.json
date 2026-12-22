@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -p public",
     "check": "tsc && tsc -p public --noEmit",
+    "site": "npm run build --silent && rm -rf site && mkdir -p site/addons/environments site/addons/geometries site/addons/controls && cp public/index.html build/*.js node_modules/three/build/three.module.min.js node_modules/three/build/three.core.min.js site/ && cd node_modules/three/examples/jsm && cp environments/RoomEnvironment.js ../../../../site/addons/environments/ && cp geometries/RoundedBoxGeometry.js ../../../../site/addons/geometries/ && cp controls/OrbitControls.js ../../../../site/addons/controls/",
     "start": "npm run build --silent && node server.ts",
     "pretest": "npm run check --silent",
     "test": "node --test"
